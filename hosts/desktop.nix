@@ -18,6 +18,8 @@
     ./fingerprint.nix
     # Share the VPN tunnel with a guest over Wi-Fi AP or Thunderbolt.
     ./vpn-hotspot.nix
+    # Fail-closed: nothing leaves except through the OpenVPN tunnel.
+    ./vpn-killswitch.nix
   ];
 
   ##########################################################################
