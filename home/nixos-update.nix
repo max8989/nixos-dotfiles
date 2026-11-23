@@ -6,8 +6,11 @@
 #   nixos-update  pull the builder's last good lock, switch; heavy packages download
 #   bump-latest   fresh `nix flake update` right now; anything new compiles here
 #   nixos-switch  switch to whatever is checked out; cache if it has it
+#   nixos-switch-offline  same, skipping the homeserver's Attic cache (away
+#                 from home / server down: its narinfo timeouts abort the build)
 {
   config,
+  lib,
   osConfig,
   pkgs,
   ...
@@ -19,12 +22,18 @@ let
   # nixos-rebuild's exit code instead of nom's. `sudo -v` first: nom redraws
   # over the password prompt and hides it.
   rebuild =
-    action:
-    "sudo -v && (set -o pipefail; sudo nixos-rebuild ${action} --flake ${flake} --log-format internal-json -v |& nom --json)";
+    action: extra:
+    "sudo -v && (set -o pipefail; sudo nixos-rebuild ${action} --flake ${flake}${extra} --log-format internal-json -v |& nom --json)";
+  # Every configured cache except the homeserver's. Root runs the build, so
+  # nix-daemon accepts the override.
+  atticCaches = (import ../hosts/attic-client.nix).nix.settings.substituters;
+  publicCaches = lib.subtractLists atticCaches osConfig.nix.settings.substituters;
+  noAttic = " --option substituters ${lib.escapeShellArg (lib.concatStringsSep " " publicCaches)}";
   aliases = {
-    nixos-switch = rebuild "switch";
-    nixos-update = "git -C ${repo} pull --rebase --autostash && ${rebuild "switch"}";
-    bump-latest = "nix flake update --flake ${repo} && ${rebuild "switch"}";
+    nixos-switch = rebuild "switch" "";
+    nixos-switch-offline = rebuild "switch" noAttic;
+    nixos-update = "git -C ${repo} pull --rebase --autostash && ${rebuild "switch" ""}";
+    bump-latest = "nix flake update --flake ${repo} && ${rebuild "switch" ""}";
   };
 in
 {
