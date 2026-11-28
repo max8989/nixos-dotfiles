@@ -111,6 +111,14 @@ assert.deepEqual(plain(context.clipboardEntries("17\t  keep spaces  \n16\t[[ bin
     {id:"15", title:"中文\twith tab", image:false},
 ]);
 assert.deepEqual(plain(context.clipboardEntries("")), []);
+assert.equal(context.clipboardImageFile("/home/u/Pictures/shot 1#a.PNG\n"), "file:///home/u/Pictures/shot%201%23a.PNG");
+assert.equal(context.clipboardImageFile("file:///home/u/a%20b.jpg"), "file:///home/u/a%20b.jpg");
+assert.equal(context.clipboardImageFile("file:///a.png\nfile:///b.png"), "");
+assert.equal(context.clipboardImageFile("relative/a.png"), "");
+assert.equal(context.clipboardImageFile("/home/u/notes.txt"), "");
+assert.equal(context.clipboardImageFile(""), "");
+assert.equal(context.fileUrlPath("file:///home/u/a%20b.png"), "/home/u/a b.png");
+assert.equal(context.fileUrlPath("file:///a%zz.png"), "/a%zz.png");
 assert.deepEqual(plain(context.clipboardThumbs("16\t/run/user/1000/quickshell-clipboard-thumbs/16\nbad\n9\trelative\n")), {"16":"/run/user/1000/quickshell-clipboard-thumbs/16"});
 const sheet=[{title:"A",section:"A",id:"section:A"},{title:"a1",group:"A"},{title:"a2",group:"A"},{title:"B",section:"B",id:"section:B"},{title:"b1",group:"B"}];
 assert.deepEqual(plain(context.sectionRows(sheet,null,{})).map(r => [r.title,r.expanded,r.count]),[["A",false,2],["B",false,1]]);

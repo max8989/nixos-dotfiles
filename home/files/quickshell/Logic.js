@@ -116,6 +116,19 @@ function clipboardEntries(text) {
         return match ? {id: match[1], title: match[2], image: /^\[\[ binary data .*\b(png|jpe?g|gif|webp|bmp|tiff)\b/i.test(match[2])} : null;
     }).filter(Boolean);
 }
+// A copied absolute path or file:// URI naming an image file → URL Image can
+// load, else "". Only one line counts: multi-file uri-lists stay text.
+function clipboardImageFile(text) {
+    var line = String(text || "").trim();
+    if (!line || /[\r\n]/.test(line) || !/\.(png|jpe?g|gif|webp|bmp|tiff?|svg)$/i.test(line)) return "";
+    if (/^file:\/\/\//i.test(line)) return line;
+    if (line.charAt(0) !== "/") return "";
+    return "file://" + line.split("/").map(encodeURIComponent).join("/");
+}
+function fileUrlPath(url) {
+    var path = String(url || "").replace(/^file:\/\//i, "");
+    try { return decodeURIComponent(path); } catch (error) { return path; }
+}
 function clipboardThumbs(text) {
     var paths = {};
     text.split("\n").forEach(function(line) {

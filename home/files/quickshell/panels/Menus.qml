@@ -138,6 +138,8 @@ PanelWindow {
     // Full text of the selected clipboard entry; `cliphist list` truncates.
     property string clipboardPreviewId: ""
     property string clipboardPreviewText: ""
+    // Image URL when the decoded entry is a path to an image file.
+    property string clipboardPreviewImage: ""
     readonly property var wifiNetworks: Networking.devices.values.filter(d => d.type === DeviceType.Wifi).reduce((all, d) => all.concat(d.networks.values), [])
     readonly property var bluetoothDevices: Bluetooth.devices.values
     readonly property string heading: headingFor(Runtime.menu, trayTitle)
@@ -431,6 +433,9 @@ PanelWindow {
                     var item = root.row(entry.image ? "Image" : entry.title.trim() || "(whitespace)", () => root.restoreClipboard(entry.id), entry.image ? entry.title.replace(/^\[\[ binary data (.*) \]\]$/, "$1") : "Text");
                     item.id = entry.id;
                     item.image = entry.image;
+                    // Copied image paths (e.g. screenshots) preview the file.
+                    // Long paths are truncated here; decode fills them in.
+                    item.imageFile = entry.image ? "" : Logic.clipboardImageFile(entry.title);
                     return item;
                 });
                 if (code) {
@@ -605,10 +610,12 @@ PanelWindow {
         var id = item.id, serial = requestSerial;
         clipboardPreviewId = id;
         clipboardPreviewText = item.title;
+        clipboardPreviewImage = item.imageFile;
         Runtime.run([Config.bin.cliphist, "decode", id], function (code, out) {
             if (serial !== root.requestSerial || root.clipboardPreviewId !== id || code)
                 return;
             root.clipboardPreviewText = out.length > 20000 ? out.slice(0, 20000) + "\n…" : out;
+            root.clipboardPreviewImage = Logic.clipboardImageFile(out);
         });
     }
     onSelectedRowChanged: if (clipboardPage)
@@ -1161,7 +1168,7 @@ PanelWindow {
                             Rectangle {
                                 // Clipboard images get a small thumbnail; the
                                 // preview pane shows the full picture.
-                                visible: root.clipboardPage && !!rowDelegate.modelData.image
+                                visible: root.clipboardPage && !!(rowDelegate.modelData.image || rowDelegate.modelData.imageFile)
                                 color: Qt.alpha(Config.theme.text, 0.05)
                                 radius: 6
                                 clip: true
@@ -1170,8 +1177,8 @@ PanelWindow {
                                 Image {
                                     anchors.fill: parent
                                     anchors.margins: 2
-                                    visible: !!rowDelegate.modelData.thumbnail
-                                    source: rowDelegate.modelData.thumbnail || ""
+                                    visible: !!source.toString()
+                                    source: rowDelegate.modelData.thumbnail || rowDelegate.modelData.imageFile || ""
                                     asynchronous: true
                                     cache: false
                                     fillMode: Image.PreserveAspectFit
@@ -1266,14 +1273,21 @@ PanelWindow {
                     color: Qt.alpha(Config.theme.surface, 0.6)
                     border.color: Qt.alpha(Config.theme.text, 0.1)
                     readonly property var entry: root.clipboardPage ? root.selectedRow : null
+                    readonly property bool decoded: !!entry && root.clipboardPreviewId === entry.id
+                    // Text entries naming an image file preview the picture;
+                    // a missing or unreadable file falls back to the text.
+                    readonly property string imageSource: !entry ? "" : entry.image ? entry.thumbnail || "" : decoded ? root.clipboardPreviewImage : entry.imageFile || ""
+                    readonly property bool imageFile: !!entry && !entry.image && !!imageSource && previewImage.status !== Image.Error
+                    readonly property bool showImage: !!entry?.image || imageFile
                     ColumnLayout {
                         anchors.fill: parent
                         anchors.margins: 14
                         spacing: 10
                         Image {
+                            id: previewImage
                             objectName: "clipboardPreviewImage"
-                            visible: !!preview.entry?.image
-                            source: preview.entry?.thumbnail || ""
+                            visible: preview.showImage
+                            source: preview.imageSource
                             asynchronous: true
                             cache: false
                             smooth: true
@@ -1292,7 +1306,7 @@ PanelWindow {
                         }
                         ScrollView {
                             id: previewScroll
-                            visible: !!preview.entry && !preview.entry.image
+                            visible: !!preview.entry && !preview.showImage
                             clip: true
                             contentWidth: availableWidth
                             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
@@ -1325,11 +1339,11 @@ PanelWindow {
                         }
                         Text {
                             visible: !!preview.entry
-                            text: !preview.entry ? "" : preview.entry.image ? "Image · " + preview.entry.subtitle : "Text · " + (root.clipboardPreviewId === preview.entry.id ? root.clipboardPreviewText : preview.entry.title).length + " characters"
+                            text: !preview.entry ? "" : preview.entry.image ? "Image · " + preview.entry.subtitle : preview.imageFile ? "Image file · " + Logic.fileUrlPath(preview.imageSource) : "Text · " + (preview.decoded ? root.clipboardPreviewText : preview.entry.title).length + " characters"
                             color: Config.theme.dim
+                            elide: Text.ElideMiddle
                             font.family: Config.theme.uiFont
                             font.pixelSize: Config.fonts.bodySmall
-                            elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
                     }
