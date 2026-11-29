@@ -25,7 +25,6 @@
     btop
     nvtopPackages.nvidia
     unzip
-    tmux
     ncdu
     file
     tree

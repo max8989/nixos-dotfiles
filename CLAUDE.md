@@ -166,6 +166,13 @@ flakes only see git-tracked files inside the flake root.
   names are labels, never numeric parser requirements. Keep the compositor's
   Alt release binding: it accepts quick taps before the popup gets focus.
   Hyprshell and its compatibility patch are removed.
+- **Keep the Super + / cheat sheet current.** When you add, change, or remove
+  a keybinding or shell alias — Hyprland (`keybindings.lua`), shell aliases
+  (`shell.nix`), Herdr (`herdr.nix`), tmux (`tmux.nix`), or any other tool —
+  update `home/files/quickshell/assets/aliases.txt` in the same change.
+  Format: `## Section` starts a group; each entry is
+  `<shortcut or command>   # <description>`. The parser splits on the first
+  whitespace-surrounded ` # `, so never put ` # ` inside the shortcut itself.
 - **Nix string interpolation:** in `''…''` and `"…"` strings only `${` triggers
   interpolation. Hyprlock/Waybar command strings contain `$(…)`, `$3`, `%`, `{…}`
   — all literal. If you ever need a literal `${`, escape it as `''${`.

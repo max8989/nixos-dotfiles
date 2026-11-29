@@ -2,6 +2,8 @@
 # Keep graphical applications and the larger development SDKs in home.nix.
 { pkgs, ... }:
 {
+  imports = [ ./tmux.nix ];
+
   home.packages = with pkgs; [
     # Shell aliases and terminal file management.
     eza
