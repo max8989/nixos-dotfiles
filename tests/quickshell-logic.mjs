@@ -125,6 +125,8 @@ assert.deepEqual(plain(context.sectionRows(sheet,null,{})).map(r => [r.title,r.e
 assert.deepEqual(plain(context.sectionRows(sheet,null,{B:true})).map(r => r.title),["A","B","b1"]);
 assert.deepEqual(plain(context.sectionRows(sheet,[sheet[4],sheet[2]],{})).map(r => [r.title,r.expanded,r.count]),[["A",true,1],["a2",undefined,undefined],["B",true,1],["b1",undefined,undefined]]);
 assert.deepEqual(plain(context.sectionRows(sheet,[],{A:true})),[]);
+assert.deepEqual(plain(context.sectionRows(sheet,[sheet[2],sheet[4]],{},{A:true})).map(r => [r.title,r.count,r.total,r.revealed]),[["A",1,2,true],["a1",undefined,undefined,undefined],["a2",undefined,undefined,undefined],["B",1,1,false],["b1",undefined,undefined,undefined]]);
+assert.deepEqual(plain(context.sectionRows(sheet,[sheet[4]],{},{A:true})).map(r => r.title),["B","b1"]);
 const network=context.networkSample("wlan0: 100 0 0 0 0 0 0 0 200 0 0 0\nlo: 999 0 0 0 0 0 0 0 999");
 assert.deepEqual(plain(network),{wlan0:{rx:100,tx:200}});
 assert.equal(context.networkRate(network,{wlan0:{rx:300,tx:400}},2),"↓ 100 B/s  ↑ 100 B/s");

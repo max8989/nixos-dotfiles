@@ -121,8 +121,10 @@ PanelWindow {
     readonly property bool clipboardPage: Runtime.menu === "clipboard"
     readonly property bool listPage: !settingsPanel && !namingDesktop && Runtime.menu !== "wallpaper" && Runtime.menu !== "notifications" && Runtime.menu !== "calendar"
     // Cheat-sheet sections start collapsed on every open; a query expands all.
+    // While searching, Enter on a header reveals the whole section.
     property var expandedSections: ({})
-    property var filtered: sectionedPage ? Logic.sectionRows(pageRows, search.text.trim() ? Logic.search(pageRows.filter(item => !item.section), search.text) : null, expandedSections) : Logic.search(pageRows, search.text)
+    property var revealedSections: ({})
+    property var filtered: sectionedPage ? Logic.sectionRows(pageRows, search.text.trim() ? Logic.search(pageRows.filter(item => !item.section), search.text) : null, expandedSections, revealedSections) : Logic.search(pageRows, search.text)
     readonly property var selectedRow: filtered[list.currentIndex] || null
     property string selectionKey: ""
     property var trayHandle: null
@@ -156,7 +158,7 @@ PanelWindow {
             if (!search.text && Runtime.menuHistory.length)
                 hints.push("Backspace  Back");
         } else if (sectionedPage) {
-            hints.push(selectedRow?.section ? (search.text.trim() ? "Enter  Toggle" : "Enter / ← →  " + (selectedRow.expanded ? "Collapse" : "Expand")) : "Enter  Copy");
+            hints.push(selectedRow?.section ? (search.text.trim() ? (selectedRow.revealed ? "Enter  Matches only" : "Enter  Show all " + selectedRow.total) : "Enter / ← →  " + (selectedRow.expanded ? "Collapse" : "Expand")) : "Enter  Copy");
         } else if (clipboardPage) {
             hints.push("Enter  Copy");
         } else {
@@ -593,6 +595,15 @@ PanelWindow {
         }
     }
     function toggleSection(name, open) {
+        if (search.text.trim()) {
+            const shown = Object.assign({}, revealedSections);
+            shown[name] = !shown[name];
+            selectionKey = "section:" + name;
+            revealedSections = shown;
+            if (shown[name])
+                Qt.callLater(() => list.positionViewAtIndex(list.currentIndex, ListView.Beginning));
+            return;
+        }
         var next = Object.assign({}, expandedSections);
         next[name] = open === undefined ? !next[name] : open;
         if (!!next[name] === !!expandedSections[name])
@@ -650,6 +661,7 @@ PanelWindow {
         passwordPrompt = "";
         pendingWifi = null;
         expandedSections = {};
+        revealedSections = {};
         clipboardPreviewId = "";
         refresh();
         focusTimer.restart();
@@ -664,6 +676,7 @@ PanelWindow {
             password.text = "";
             root.selectionKey = "";
             root.expandedSections = {};
+            root.revealedSections = {};
             root.clipboardPreviewId = "";
             search.text = "";
             if (Runtime.menu === "controls" || Runtime.menu === "display")
@@ -1231,7 +1244,7 @@ PanelWindow {
                                 Text {
                                     id: countLabel
                                     anchors.centerIn: parent
-                                    text: String(rowDelegate.modelData.count || 0)
+                                    text: search.text.trim() && rowDelegate.modelData.count < rowDelegate.modelData.total ? rowDelegate.modelData.count + " / " + rowDelegate.modelData.total : String(rowDelegate.modelData.count || 0)
                                     color: Config.theme.accent
                                     font.family: Config.theme.uiFont
                                     font.pixelSize: Config.fonts.bodySmall

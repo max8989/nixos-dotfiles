@@ -153,12 +153,16 @@ function search(items, query) {
 
 // Cheat sheets group entries under collapsible "section" header rows.
 // Without a query, entries show only under expanded headers. With one,
-// matching entries keep file order under their headers, all expanded.
-function sectionRows(rows, matched, expanded) {
+// matching entries keep file order under their headers, all expanded;
+// a section named in `revealed` shows every entry, not just the matches.
+function sectionRows(rows, matched, expanded, revealed) {
     var searching = matched !== null && matched !== undefined;
-    var counts = {};
+    revealed = revealed || {};
+    var counts = {}, totals = {};
     rows.forEach(function(row) {
-        if (!row.section && row.group && (!searching || matched.indexOf(row) !== -1))
+        if (row.section || !row.group) return;
+        totals[row.group] = (totals[row.group] || 0) + 1;
+        if (!searching || matched.indexOf(row) !== -1)
             counts[row.group] = (counts[row.group] || 0) + 1;
     });
     var result = [];
@@ -168,8 +172,10 @@ function sectionRows(rows, matched, expanded) {
             var header = Object.assign({}, row);
             header.expanded = searching || !!expanded[row.section];
             header.count = counts[row.section] || 0;
+            header.total = totals[row.section] || 0;
+            header.revealed = searching && !!revealed[row.section];
             result.push(header);
-        } else if (searching ? matched.indexOf(row) !== -1 : !row.group || !!expanded[row.group])
+        } else if (searching ? matched.indexOf(row) !== -1 || (!!revealed[row.group] && !!counts[row.group]) : !row.group || !!expanded[row.group])
             result.push(row);
     });
     return result;
