@@ -11,6 +11,8 @@
     ../desktop.nix
     ../desktop-resources.nix
     ../project-nomad.nix
+    # LAN tampering watch now runs as lazylan in Docker (~/repos/lazylan).
+    #../lan-watch.nix
     ./disko.nix
     ./hardware-configuration.nix
   ];
