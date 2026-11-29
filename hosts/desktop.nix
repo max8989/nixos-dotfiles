@@ -16,10 +16,8 @@
 {
   imports = [
     ./fingerprint.nix
-    # Share the VPN tunnel with a guest over Wi-Fi AP or Thunderbolt.
-    ./vpn-hotspot.nix
     # Fail-closed: nothing leaves except through the OpenVPN tunnel.
-    ./vpn-killswitch.nix
+    #./vpn-killswitch.nix
   ];
 
   ##########################################################################
@@ -50,6 +48,15 @@
     fcitx5.waylandFrontend = true;
     # Profile, popup theme and Traditional (Taiwan) output: home/fcitx5.nix.
   };
+
+  ##########################################################################
+  ## nix-ld — run generic-Linux dynamically linked binaries (uv-managed
+  ## CPython, prebuilt wheels, npm native binaries) instead of hitting the
+  ## stub-ld "cannot run dynamically linked executables" error. The module's
+  ## default library set (zlib, openssl, libstdc++, ...) is applied
+  ## automatically; extend programs.nix-ld.libraries if a binary misses one.
+  ##########################################################################
+  programs.nix-ld.enable = true;
 
   ##########################################################################
   ## Hyprland (compositor) — pinned to the Hyprland flake input so the

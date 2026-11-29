@@ -49,10 +49,6 @@ hl.monitor({
   scale = 1,
 })
 
--- Virtual display for Sunshine game streaming
--- Activate with: hyprctl output create headless SUNSHINE
-hl.monitor({ output = "SUNSHINE", mode = "1280x720@30", position = "auto", scale = 1 })
-
 -------------------
 ---- AUTOSTART ----
 -------------------
