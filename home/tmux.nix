@@ -107,6 +107,11 @@ in
     extraConfig = ''
       set -ga terminal-overrides ",xterm-kitty:RGB,*256col*:RGB"
       set -g set-clipboard on
+      # Let Claude Code's kitty notifications (preferredNotifChannel = "kitty")
+      # reach kitty, so it raises a desktop notification and Quickshell gives
+      # the kitty window its red attention border. "all" also passes them from
+      # panes in windows you are not looking at.
+      set -g allow-passthrough all
       set -g renumber-windows on
       set -g allow-rename off
       setw -g pane-base-index 1
