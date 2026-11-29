@@ -130,7 +130,9 @@ in
       set -g status-right "#{?client_prefix,#[fg=${bg}#,bg=#e0af68#,bold] PREFIX #[default] ,}#{?@claude_state,#[bold]● #{@claude_state}  #[nobold],}%H:%M "
       set -g status-right-length 60
       setw -g window-status-format "#{?@claude_color,#[fg=${bg}#,bg=#{@claude_color}],} #I:#W#{?@claude_state, ● #{@claude_state},} #[default]"
-      setw -g window-status-current-format "#[bold,reverse] #I:#W #[default]"
+      # On a Claude-coloured bar the current window stays in the bar colour (bold,
+      # dark text) so the bar is solid; on the plain bar it is a reversed pill.
+      setw -g window-status-current-format "#{?@claude_color,#[bold],#[bold#,reverse]} #I:#W #[default]"
       set -g pane-active-border-style "fg=#7aa2f7"
       set -g pane-border-style "fg=#3b4261"
     '';
