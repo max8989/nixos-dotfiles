@@ -12,5 +12,10 @@
     # Off the home network (or server down) give up quickly and fall back to
     # cache.nixos.org / local builds instead of hanging for minutes.
     connect-timeout = 5;
+    # Without this an unreachable substituter is fatal: Nix records the
+    # timeout and rethrows it even after another cache served the path
+    # (store-api.cc querySubstitutablePathInfos). With it the error is only
+    # logged, and paths no cache can supply are built locally.
+    fallback = true;
   };
 }
