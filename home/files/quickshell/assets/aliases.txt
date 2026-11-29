@@ -99,6 +99,12 @@ ssh maxime@192.168.2.43 systemctl status prebuild-desktop     # last nightly pre
 ssh maxime@192.168.2.43 journalctl -u prebuild-desktop -n 30  # last nightly prebuild log
 ssh -t maxime@192.168.2.43 sudo systemctl start --no-block prebuild-desktop # run the prebuild now, in the background
 
+## LAN watch (lazylan, vim keys, ? for help)
+lazylan                   # TUI: networks, devices, alerts, log; s pause/resume, c check now
+lazylan status            # baselines, known devices and active alerts
+lazylan accept            # re-baseline this network after a legitimate change (new router)
+docker logs -f lazylan    # alerts and check results as they happen
+
 ## Misc
 c                       # clear
 q                         # exit

@@ -41,6 +41,9 @@ let
     audio-notes = "${config.home.homeDirectory}/repos/audio-notes/audio-notes";
     an = "${config.home.homeDirectory}/repos/audio-notes/audio-notes";
 
+    # LAN tampering watch TUI (container from ~/repos/lazylan, see Super+/)
+    lazylan = "docker exec -it lazylan /lazylan";
+
     pwdc = "pwd | wl-copy";
     cdo = ''pwd | xargs -I{} echo "cd {} && opencode" | wl-copy'';
     cdc = ''pwd | xargs -I{} echo "cd {} && claude" | wl-copy'';
