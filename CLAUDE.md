@@ -168,7 +168,7 @@ flakes only see git-tracked files inside the flake root.
   Hyprshell and its compatibility patch are removed.
 - **Keep the Super + / cheat sheet current.** When you add, change, or remove
   a keybinding or shell alias — Hyprland (`keybindings.lua`), shell aliases
-  (`shell.nix`), Herdr (`herdr.nix`), tmux (`tmux.nix`), or any other tool —
+  (`shell.nix`), tmux (`tmux.nix`), or any other tool —
   update `home/files/quickshell/assets/aliases.txt` in the same change.
   Format: `## Section` starts a group; each entry is
   `<shortcut or command>   # <description>`. The parser splits on the first
