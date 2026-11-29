@@ -1,5 +1,6 @@
-# Short tmux session commands; the shell aliases ta/td/tl/tw/tk/tka/trn call
-# `tmux-session <command>`. Works inside and outside tmux.
+# Short tmux commands; the shell aliases (ta, td, tn, tz, ...) call
+# `tmux-session <command>`. Session commands work inside and outside tmux;
+# window/pane commands act on the pane the shell runs in.
 tree_format='@tree_format@'
 inside() { [ -n "${TMUX:-}" ]; }
 running() { tmux has-session 2>/dev/null; }
@@ -13,7 +14,27 @@ tmux-session pick            (tw)  interactive picker of sessions/windows/panes
 tmux-session kill [name]     (tk)  delete a session (current one, or pick with fzf)
 tmux-session kill-all        (tka) delete every session (asks first)
 tmux-session rename <name>   (trn) rename the current session
+tmux-session new [name]      (tn)  new window in the current folder
+tmux-session split-h         (tsh) split pane left/right (keeps folder)
+tmux-session split-v         (tsv) split pane top/bottom (keeps folder)
+tmux-session resize <h|j|k|l> [n]  (trs) resize the pane n cells (default 5)
+tmux-session zoom            (tz)  zoom the pane (toggle)
+tmux-session kill-pane       (tx)  kill the pane
+tmux-session last            (tlw) go to the last window
+tmux-session go <n>          (tj)  jump to window n
+tmux-session rename-window <name>  (trw) rename the current window
+tmux-session copy            (tcp) copy mode: v select, y yank, Esc cancel
+tmux-session reload          (treload) reload the tmux config
+tmux-session keys            (tkeys) list every tmux binding
 EOF
+}
+
+# Window/pane commands only make sense from a shell inside tmux.
+need_inside() {
+  inside || {
+    echo "Not inside tmux."
+    exit 1
+  }
 }
 
 pick_session() {
@@ -98,6 +119,78 @@ case "$cmd" in
       exit 1
     }
     if inside; then tmux rename-session "$1"; else echo "Not inside tmux."; fi
+    ;;
+  new)
+    need_inside
+    if [ -n "${1:-}" ]; then
+      tmux new-window -c "$PWD" -n "$1"
+    else
+      tmux new-window -c "$PWD"
+    fi
+    ;;
+  split-h)
+    need_inside
+    tmux split-window -h -c "$PWD"
+    ;;
+  split-v)
+    need_inside
+    tmux split-window -v -c "$PWD"
+    ;;
+  resize)
+    need_inside
+    case "${1:-}" in
+      h) dir=-L ;;
+      j) dir=-D ;;
+      k) dir=-U ;;
+      l) dir=-R ;;
+      *)
+        echo "usage: trs <h|j|k|l> [cells]"
+        exit 1
+        ;;
+    esac
+    tmux resize-pane "$dir" "${2:-5}"
+    ;;
+  zoom)
+    need_inside
+    tmux resize-pane -Z
+    ;;
+  kill-pane)
+    need_inside
+    tmux kill-pane
+    ;;
+  last)
+    need_inside
+    tmux last-window
+    ;;
+  go)
+    need_inside
+    [ -n "${1:-}" ] || {
+      echo "usage: tj <window-number>"
+      exit 1
+    }
+    tmux select-window -t ":$1"
+    ;;
+  rename-window)
+    need_inside
+    [ -n "${1:-}" ] || {
+      echo "usage: trw <new-name>"
+      exit 1
+    }
+    tmux rename-window "$1"
+    ;;
+  copy)
+    need_inside
+    tmux copy-mode
+    ;;
+  reload)
+    running || {
+      echo "No tmux sessions."
+      exit 0
+    }
+    tmux source-file ~/.config/tmux/tmux.conf && echo "tmux.conf reloaded."
+    ;;
+  keys)
+    tmux list-keys
     ;;
   *)
     usage

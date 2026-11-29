@@ -12,31 +12,28 @@ F2 / Space c r / Space r n # rename symbol with an attached language server
 Shift + H/L               # previous/next Neovim buffer
 Space b b                 # switch to the other Neovim buffer
 
-## tmux (prefix = Ctrl + S, release before the next key)
+## tmux
 ta                        # attach to the last session, creates one if none exists
 ta <name>                 # attach to (or create) a named session; switches if already in tmux
-td                        # detach, everything keeps running (same as Ctrl + S, D)
+td                        # detach, everything keeps running
 tl                        # list every window with its Claude state, coloured
 tw                        # open the session/window picker (attaches first if outside tmux)
 tk                        # delete the current session (outside tmux: pick one with fzf)
 tk <name>                 # delete a named session
 tka                       # delete every session (asks first)
 trn <name>                # rename the current session
-Ctrl + S, D               # detach, everything keeps running
-Ctrl + S, W               # all sessions/windows/panes with their Claude state
-Ctrl + S, S               # session picker
-Ctrl + S, C               # new window in the current folder
-Ctrl + S, |               # split pane left/right (keeps folder)
-Ctrl + S, -               # split pane top/bottom (keeps folder)
-Ctrl + S, H/J/K/L         # resize pane (repeatable)
-Ctrl + S, Z               # zoom pane (toggle)
-Ctrl + S, X               # kill pane
-Ctrl + S, Tab             # last window
-Ctrl + S, 1..9            # jump to window N
-Ctrl + S, , / $           # rename window / session
-Ctrl + S, [               # copy mode: v select, y yank, Esc cancel
-Ctrl + S, R               # reload tmux config
-Ctrl + S, ?               # list every tmux binding
+tn [name]                 # new window in the current folder
+tsh                       # split pane left/right (keeps folder)
+tsv                       # split pane top/bottom (keeps folder)
+trs h|j|k|l [cells]       # resize the pane (default 5 cells)
+tz                        # zoom the pane (toggle)
+tx                        # kill the pane
+tlw                       # go to the last window
+tj <n>                    # jump to window n
+trw <name>                # rename the current window
+tcp                       # copy mode: v select, y yank, Esc cancel
+treload                   # reload the tmux config
+tkeys                     # list every tmux binding
 red tmux bar              # Claude is waiting for your approval
 green tmux bar            # Claude is working
 blue tmux bar             # Claude has a subagent running

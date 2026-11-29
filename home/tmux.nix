@@ -47,7 +47,7 @@ let
   # choose-tree rows: pane command / window name / session summary + state.
   treeFormat = "#{?pane_format,#{pane_current_command}${claudeTag},#{?window_format,#{window_name}${claudeTag},#{session_windows} windows#{?session_attached, (attached),}}}";
 
-  # Backs the ta/td/tl/tw/tk/tka/trn aliases below.
+  # Backs the tmux aliases below (sessions, windows and panes).
   tmux-session = pkgs.writeShellApplication {
     name = "tmux-session";
     runtimeInputs = [
@@ -66,6 +66,18 @@ let
     tk = "tmux-session kill"; # delete a session: tk [name]
     tka = "tmux-session kill-all";
     trn = "tmux-session rename";
+    tn = "tmux-session new"; # new window here: tn [name]
+    tsh = "tmux-session split-h";
+    tsv = "tmux-session split-v";
+    trs = "tmux-session resize"; # trs h|j|k|l [cells]
+    tz = "tmux-session zoom";
+    tx = "tmux-session kill-pane";
+    tlw = "tmux-session last";
+    tj = "tmux-session go"; # tj <window>
+    trw = "tmux-session rename-window";
+    tcp = "tmux-session copy";
+    treload = "tmux-session reload";
+    tkeys = "tmux-session keys";
   };
 in
 {
