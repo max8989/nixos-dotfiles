@@ -77,27 +77,23 @@
   };
 
   ##########################################################################
-  ## Login — greetd + tuigreet launching Hyprland.
+  ## Login — Ly (TUI display manager) launching Hyprland.
   ##
-  ## `start-hyprland`, NOT the bare `Hyprland` binary: since 0.5x the binary
-  ## is only the compositor, and the wrapper is what sets up the session
-  ## (env/XDG vars, dbus). Launching `Hyprland` directly still works but
-  ## paints the "started without start-hyprland" warning banner on every
-  ## login. It is also what the package's own hyprland.desktop entry execs.
+  ## Ly lists the wayland-sessions registered by programs.hyprland; that
+  ## hyprland.desktop entry execs `start-hyprland`, NOT the bare `Hyprland`
+  ## binary: since 0.5x the binary is only the compositor, and the wrapper is
+  ## what sets up the session (env/XDG vars, dbus). Ly authenticates through
+  ## the `login` PAM stack, which gnome-keyring already hooks.
   ##########################################################################
-  services.greetd = {
+  services.displayManager.ly = {
     enable = true;
-    settings.default_session = {
-      command = "${pkgs.tuigreet}/bin/tuigreet --time --cmd start-hyprland";
-      user = "greeter";
-    };
+    x11Support = false;
   };
 
   # Bitwarden's biometric unlock needs Secret Service secure storage and its
   # polkit policy in the system profile; Home Manager alone does not register it.
   environment.systemPackages = [ pkgs.bitwarden-desktop ];
   services.gnome.gnome-keyring.enable = true;
-  security.pam.services.greetd.enableGnomeKeyring = true;
   # Only the keyring is needed here; keep the SSH agent configuration separate.
   services.gnome.gcr-ssh-agent.enable = false;
 

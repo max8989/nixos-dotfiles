@@ -35,6 +35,9 @@ in
   security.pam.services = {
     sudo = fingerprintFirst "sudo";
     polkit-1 = fingerprintFirst "polkit-1";
+    # Boot login (Ly includes this stack, as do TTYs) is password-only: no
+    # fingerprint prompt before the keyring can be unlocked with the password.
+    login.fprintAuth = false;
     # The lock runs these conversations in parallel, so a waiting scan never
     # blocks password entry. The fingerprint stack has no password fallback.
     quickshell.fprintAuth = false;

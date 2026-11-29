@@ -17,7 +17,7 @@ rewritten as pure Nix (no live-symlinked dotfile tree).
   The separate Samsung SSD is not managed by this profile.
 
 Every host imports `hosts/common.nix` (role-agnostic system config); graphical
-hosts additionally import `hosts/desktop.nix` (Hyprland, greetd, PipeWire,
+hosts additionally import `hosts/desktop.nix` (Hyprland, Ly, PipeWire,
 fonts, laptop peripherals). The `desktop` flag per host in `flake.nix` also
 selects the Home Manager profile: `home/home.nix` (full desktop) or
 `home/server.nix` (CLI tools and server administration). Both import

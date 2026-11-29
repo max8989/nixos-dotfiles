@@ -37,7 +37,7 @@ have drifted. Always `nix flake check` after changes (see below). The README's
 ```
 flake.nix                         # inputs + per-user vars + `hosts` set ({ desktop = bool; }) → nixosConfigurations (mapAttrs)
 hosts/common.nix                  # role-agnostic NixOS system options (imported by every host)
-hosts/desktop.nix                 # desktop-only system options — Hyprland, greetd, PipeWire, fonts, laptop peripherals (graphical hosts only)
+hosts/desktop.nix                 # desktop-only system options — Hyprland, Ly, PipeWire, fonts, laptop peripherals (graphical hosts only)
 hosts/<hostname>/configuration.nix         # imports ../common.nix (+ ../desktop.nix if graphical) + disko.nix + hardware + host-specific overrides
 hosts/<hostname>/disko.nix                 # declarative disk layout (disko) — partitioning AND fileSystems.* come from here
 hosts/<hostname>/hardware-configuration.nix # detected hardware ONLY (no filesystems) — regenerated at install with --no-filesystems, never hand-edit to "fix"
@@ -64,7 +64,7 @@ matching `hosts/<name>/` dir (copy an existing one), and regenerate its
 **Shared vs. desktop vs. host-specific system config.** Anything host- AND
 role-agnostic goes in `hosts/common.nix` (boot, zram, nix settings, network,
 firewall, user, SSH, Docker, earlyoom). Anything that only makes sense with a
-graphical session goes in `hosts/desktop.nix` (Hyprland + its cachix, greetd,
+graphical session goes in `hosts/desktop.nix` (Hyprland + its cachix, Ly,
 PipeWire, fcitx5, fonts, bluetooth, fprintd, udisks2/flatpak, uinput/kanata) —
 the server must never import it. Genuinely per-machine bits go per host: **disk layout and
 filesystems in `disko.nix`** (the disko module derives `fileSystems.*` from it —

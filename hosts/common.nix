@@ -3,7 +3,7 @@
 # desktops AND headless servers.
 #
 # Everything here is host-agnostic and role-agnostic. Desktop-only config
-# (Hyprland, greetd, PipeWire, fonts, laptop peripherals) lives in
+# (Hyprland, Ly, PipeWire, fonts, laptop peripherals) lives in
 # ./desktop.nix, imported only by graphical hosts. Per-machine bits
 # (filesystems, kernel modules, microcode, GPU driver packages) live in each
 # host's own hardware-configuration.nix / configuration.nix — NOT here.

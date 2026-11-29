@@ -33,7 +33,6 @@ in
     ./quickshell.nix
     ./resource-policy.nix
     ./kitty.nix
-    ./herdr.nix
     ./cli.nix
     ./attic.nix
     ./nixos-update.nix
@@ -145,8 +144,6 @@ in
     tor-browser
     zoom-us
     ticktick
-    herdr-desktop
-    herdr
     docling
     # --- games ---
     osu-lazer-bin # Official native Linux client, alongside osu!stable.
