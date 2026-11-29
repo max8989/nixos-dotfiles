@@ -14,16 +14,31 @@ notification="$(field .notification_type)"
 # the parent's "agent" state with their own tool activity.
 agent_id="$(field .agent_id)"
 
+source="$(field .source)"
+
 pane="$TMUX_PANE"
+
+# Claude runs its hooks for one moment in parallel: SubagentStart and the
+# parent's PostToolUse(Agent) arrive together. Each run reads the pane state,
+# then writes it, so unlocked runs lose each other's updates (the subagent
+# count dropped back to 0). Serialize every run for this pane.
+lock="${XDG_RUNTIME_DIR:-/tmp}/tmux-claude-state-${pane#%}.lock"
+exec 9>"$lock" || exit 0
+flock -w 3 9 || exit 0
+
 get() { tmux show-options -pqv -t "$pane" "$1" 2>/dev/null || true; }
+# Running subagents, as a space-separated set of agent ids: a duplicate or
+# missing Start/Stop cannot push the count out of step.
 agents="$(get @claude_agents)"
-agents="${agents:-0}"
+# A bare number is the old counter format from before this fix: drop it.
+case "$agents" in *[!0-9]*) ;; *) agents="" ;; esac
+count() { wc -w <<<"$agents"; }
 # "1" while the main conversation turn runs (UserPromptSubmit .. Stop).
 turn="$(get @claude_turn)"
 
 # The state to show when nothing more specific is happening.
 busy() {
-  if [ "$agents" -gt 0 ]; then
+  if [ "$(count)" -gt 0 ]; then
     echo agent
   elif [ "$turn" = 1 ]; then
     echo working
@@ -35,20 +50,32 @@ busy() {
 state=""
 case "$event" in
   SessionStart)
-    agents=0
-    turn=0
-    state="idle"
+    # Compaction keeps the session, and its background subagents, alive.
+    if [ "$source" = compact ]; then
+      state="$(busy)"
+    else
+      agents=""
+      turn=0
+      state="idle"
+    fi
     ;;
   UserPromptSubmit)
     turn=1
     state="working"
     ;;
   SubagentStart)
-    agents=$((agents + 1))
+    id="${agent_id:-unknown}"
+    case " $agents " in *" $id "*) ;; *) agents="${agents:+$agents }$id" ;; esac
     state="agent"
     ;;
   SubagentStop)
-    agents=$((agents > 0 ? agents - 1 : 0))
+    id="${agent_id:-unknown}"
+    rest=""
+    read -ra running <<<"$agents"
+    for a in "${running[@]}"; do
+      [ "$a" = "$id" ] || rest="${rest:+$rest }$a"
+    done
+    agents="$rest"
     state="$(busy)"
     ;;
   PreToolUse)
@@ -101,7 +128,7 @@ set_opt() {
 }
 
 {
-  tmux set-option -q -p -t "$pane" @claude_agents "$agents"
+  set_opt -p @claude_agents "$agents"
   tmux set-option -q -p -t "$pane" @claude_turn "${turn:-0}"
   for scope in -p -w; do
     set_opt "$scope" @claude_state "$state"

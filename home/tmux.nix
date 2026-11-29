@@ -23,6 +23,7 @@ let
       pkgs.tmux
       pkgs.jq
       pkgs.coreutils
+      pkgs.util-linux # flock
     ];
     text =
       builtins.replaceStrings
