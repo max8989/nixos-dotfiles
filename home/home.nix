@@ -145,6 +145,17 @@ in
     zoom-us
     ticktick
     docling
+    # Map-mode keyboard capture is an X11 grab; a native Wayland window never
+    # receives the keys, so the remote side gets no keyboard input. Run it
+    # under XWayland.
+    (symlinkJoin {
+      name = "rustdesk-x11";
+      paths = [ rustdesk-flutter ]; # the plain `rustdesk` build lacks hwcodec: no H.264/H.265 decode
+      nativeBuildInputs = [ makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/rustdesk --set GDK_BACKEND x11
+      '';
+    })
     # --- games ---
     osu-lazer-bin # Official native Linux client, alongside osu!stable.
     # The guide's Windows osu!stable, with a patched low-latency runtime.
