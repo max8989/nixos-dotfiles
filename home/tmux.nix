@@ -5,6 +5,7 @@
 # Claude Code reports its state through hooks that call `tmux-claude-state`
 # (registered in ~/repos/claude-config/.claude/settings.json); the script
 # stores it as the @claude_state / @claude_color options of its pane+window.
+# Antigravity CLI (agy) panes use the same options via `tmux-agy-state`.
 { pkgs, ... }:
 let
   colors = {
@@ -40,6 +41,32 @@ let
           colors.script
         ]
         (builtins.readFile ./files/scripts/tmux-claude-state.sh);
+  };
+
+  # The same status colours for Antigravity CLI (agy), driven by
+  # ~/.gemini/config/hooks.json (in ~/repos/claude-config). agy hooks have no
+  # permission-prompt event, so agy panes never turn red.
+  tmux-agy-state = pkgs.writeShellApplication {
+    name = "tmux-agy-state";
+    runtimeInputs = [
+      pkgs.tmux
+      pkgs.jq
+      pkgs.coreutils
+      pkgs.util-linux # flock
+    ];
+    text =
+      builtins.replaceStrings
+        [
+          "@working@"
+          "@agent@"
+          "@script@"
+        ]
+        [
+          colors.working
+          colors.agent
+          colors.script
+        ]
+        (builtins.readFile ./files/scripts/tmux-agy-state.sh);
   };
 
   # Window label: "1:name ● working" with the dot/label in the state colour.
@@ -83,6 +110,7 @@ in
 {
   home.packages = [
     tmux-claude-state
+    tmux-agy-state
     tmux-session
   ];
   programs.zsh.shellAliases = sessionAliases;

@@ -176,6 +176,7 @@ in
     insomnia
     claude-code
     codex
+    antigravity-cli
     # --- claude-config (~/repos/claude-config) dependencies ---
     # install.sh uses gh (provided by cli.nix) to fetch the MCP server
     # binaries into that repository's bin/ directory.
