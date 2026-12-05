@@ -10,7 +10,7 @@
     ../common.nix
     ../desktop.nix
     ../desktop-resources.nix
-    ../project-nomad.nix
+    #../project-nomad.nix
     # LAN tampering watch now runs as lazylan in Docker (~/repos/lazylan).
     #../lan-watch.nix
     ./disko.nix
@@ -18,7 +18,7 @@
   ];
 
   # OpenLolo owner page for the iPhone on this laptop's Wi-Fi network.
-  networking.firewall.interfaces.wlp0s20f3.allowedTCPPorts = [ 8788 ];
+  # networking.firewall.interfaces.wlp0s20f3.allowedTCPPorts = [ 8788 ];
 
   # Disk-backed overflow for cold anonymous memory. nixpkgs detects btrfs and
   # creates this with `btrfs filesystem mkswapfile`, so the file is NODATACOW
