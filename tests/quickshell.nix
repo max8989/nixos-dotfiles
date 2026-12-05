@@ -166,6 +166,7 @@ in
     assert home.programs.kitty.font.name == "JetBrainsMono Nerd Font";
     assert home.programs.kitty.font.size == 10;
     assert home.programs.btop.settings.color_theme == "active";
+    assert home.programs.btop.settings.vim_keys;
     assert
       (builtins.head home.services.hyprpaper.settings.wallpaper).path
       == "${home.localTheme.stateDir}/wallpaper.png";
@@ -231,6 +232,11 @@ in
         test "$(bash "$themeScript" list)" = $'tokyo-night\ncatppuccin-latte\nflexoki-light\nwhite\ncatppuccin\ngruvbox\nnord\nosaka-jade'
         while IFS= read -r theme; do
           test -s "$DESKTOP_THEME_ROOT/$theme/wallpaper.png"
+          test -s "$DESKTOP_THEME_ROOT/$theme/nmtui.colors"
+          grep -Eq '^root=#[0-9A-Fa-f]{6},#[0-9A-Fa-f]{6}$' "$DESKTOP_THEME_ROOT/$theme/nmtui.colors"
+          grep -Eq '^border=#[0-9A-Fa-f]{6},#[0-9A-Fa-f]{6}$' "$DESKTOP_THEME_ROOT/$theme/nmtui.colors"
+          test "$(sed -n 's/^button=//p' "$DESKTOP_THEME_ROOT/$theme/nmtui.colors")" != "$(sed -n 's/^compactbutton=//p' "$DESKTOP_THEME_ROOT/$theme/nmtui.colors")"
+          test "$(sed -n 's/^actsellistbox=//p' "$DESKTOP_THEME_ROOT/$theme/nmtui.colors")" != "$(sed -n 's/^actlistbox=//p' "$DESKTOP_THEME_ROOT/$theme/nmtui.colors")"
           luac -p "$DESKTOP_THEME_ROOT/$theme/hypr-theme.lua"
           bash "$themeScript" set "$theme"
           test "$(bash "$themeScript" current)" = "$theme"
@@ -256,6 +262,12 @@ in
         grep -Fx 'color3 #459451' "$DESKTOP_THEME_ROOT/osaka-jade/kitty.conf"
         grep -Fx 'color11 #E5C736' "$DESKTOP_THEME_ROOT/osaka-jade/kitty.conf"
         grep -Fx 'theme[main_bg]="#111c18"' "$DESKTOP_THEME_ROOT/osaka-jade/btop.theme"
+        grep -Fx 'root=#C1C497,#111c18' "$DESKTOP_THEME_ROOT/osaka-jade/nmtui.colors"
+        jq -e --arg nmtui ${pkgs.lib.escapeShellArg (pkgs.lib.getExe home.localTheme.nmtui)} '.bin.nmtui == $nmtui' ${bundle}/generated.json
+        test -x ${pkgs.lib.getExe home.localTheme.nmtui}
+        test -x ${home.localTheme.nmtui}/bin/nmtui-connect
+        test -x ${home.localTheme.nmtui}/bin/nmtui-edit
+        test -x ${home.localTheme.nmtui}/bin/nmtui-hostname
         test "$(readlink ${
           home.xdg.configFile."kitty/dark-theme.auto.conf".source
         })" = "${home.localTheme.stateDir}/kitty.conf"

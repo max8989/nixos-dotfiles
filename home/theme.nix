@@ -196,6 +196,44 @@ let
   fzfOptions = p: ''
     --color=bg:${p.background},bg+:${p.surface},fg:${p.muted},fg+:${p.text},hl:${p.accent},hl+:${p.accent},border:${p.border},prompt:${p.accent},pointer:${p.accent},marker:${p.green},spinner:${p.teal},info:${p.muted}
   '';
+  # In libnewt, compact buttons (<Deactivate>, <Rescan Wi-Fi>, <Back>, etc.)
+  # use `compactbutton` when unfocused and `button` when focused; single-select
+  # listboxes use `actsellistbox` when focused and `actlistbox` when unfocused.
+  nmtuiColors =
+    p:
+    let
+      inputBg = if p.mode == "light" then p.base else p.surface;
+      disabledFg = if p.dim == p.selection then p.border else p.dim;
+    in
+    ''
+      root=${p.text},${p.background}
+      roottext=${p.muted},${p.background}
+      window=${p.text},${p.background}
+      border=${p.accent},${p.background}
+      shadow=${p.darkest},${p.darkest}
+      title=${p.accent},${p.background}
+      label=${p.text},${p.background}
+      button=${p.background},${p.accent}
+      actbutton=${p.background},${p.teal}
+      compactbutton=${p.brightText},${inputBg}
+      checkbox=${p.text},${p.background}
+      actcheckbox=${p.background},${p.accent}
+      entry=${p.brightText},${inputBg}
+      disentry=${disabledFg},${inputBg}
+      listbox=${p.text},${p.background}
+      actlistbox=${p.brightText},${p.selection}
+      sellistbox=${p.brightText},${p.selection}
+      actsellistbox=${p.background},${p.accent}
+      textbox=${p.muted},${p.background}
+      acttextbox=${p.brightText},${inputBg}
+      helpline=${p.muted},${p.base}
+      emptyscale=${p.text},${p.selection}
+      fullscale=${p.background},${p.accent}
+      badLabel=${p.urgent},${p.background}
+      plainLabel=${p.text},${p.background}
+      disabledButton=${disabledFg},${p.background}
+      textboxWithBackground=${p.text},${inputBg}
+    '';
   starshipSettings =
     p:
     (lib.importTOML ./starship.toml)
@@ -301,6 +339,7 @@ let
         "vscode-settings.json" = builtins.toJSON { "workbench.colorTheme" = p.vscodeTheme; };
         "starship.toml" = (pkgs.formats.toml { }).generate "${id}-starship.toml" (starshipSettings p);
         "fzf-options" = fzfOptions p;
+        "nmtui.colors" = nmtuiColors p;
         "superfile.toml" = (pkgs.formats.toml { }).generate "${id}-superfile.toml" (
           import ./superfile-theme.nix { palette = p; }
         );
@@ -376,6 +415,37 @@ let
       ${builtins.readFile ./files/scripts/desktop-theme.sh}
     '';
   };
+  nmtuiWrapperScript = pkgs.writeShellScript "nmtui-themed" ''
+    set -eu
+    palette=${lib.escapeShellArg "${currentDir}/nmtui.colors"}
+    colors_file="''${NEWT_COLORS_FILE:-$palette}"
+    if [ -r "$colors_file" ]; then
+      case "''${TERM:-}" in
+        "" | dumb | linux | vt*) ;;
+        *)
+          export COLORTERM="''${COLORTERM:-truecolor}"
+          export NEWT_COLORS_FILE="$colors_file"
+          export NMT_NEWT_COLORS_FILE="''${NMT_NEWT_COLORS_FILE:-$colors_file}"
+          ;;
+      esac
+    fi
+    case "''${0##*/}" in
+      nmtui | nmtui-connect | nmtui-edit | nmtui-hostname)
+        name="''${0##*/}"
+        ;;
+      *)
+        name="nmtui"
+        ;;
+    esac
+    exec "${pkgs.networkmanager}/bin/$name" "$@"
+  '';
+  nmtui = pkgs.runCommand "nmtui-themed" { meta.mainProgram = "nmtui"; } ''
+    mkdir -p "$out/bin"
+    ln -s ${nmtuiWrapperScript} "$out/bin/nmtui"
+    ln -s nmtui "$out/bin/nmtui-connect"
+    ln -s nmtui "$out/bin/nmtui-edit"
+    ln -s nmtui "$out/bin/nmtui-hostname"
+  '';
 in
 {
   options.localTheme = lib.mkOption {
@@ -394,9 +464,13 @@ in
         themeDirs
         themeRoot
         switcher
+        nmtui
         ;
     };
-    home.packages = [ switcher ];
+    home.packages = [
+      switcher
+      nmtui
+    ];
     home.activation.desktopTheme = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
       run ${lib.getExe switcher} reconcile
     '';

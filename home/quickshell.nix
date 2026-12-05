@@ -83,7 +83,7 @@ let
       loginctl = "${pkgs.systemd}/bin/loginctl";
       busctl = "${pkgs.systemd}/bin/busctl";
       notifySend = "${pkgs.libnotify}/bin/notify-send";
-      nmtui = "${pkgs.networkmanager}/bin/nmtui";
+      nmtui = lib.getExe config.localTheme.nmtui;
       bluetooth = "${pkgs.blueman}/bin/blueman-manager";
       editor = lib.getExe config.programs.neovim.finalPackage;
       inputMethod = "${pkgs.fcitx5}/bin/fcitx5-remote";
