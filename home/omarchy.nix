@@ -67,6 +67,7 @@ in
       theme_background = false;
       truecolor = true;
       rounded_corners = true;
+      vim_keys = true;
     };
     themes.active = config.lib.file.mkOutOfStoreSymlink "${config.localTheme.currentDir}/btop.theme";
   };
